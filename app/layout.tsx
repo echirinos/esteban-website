@@ -1,7 +1,7 @@
 import "./global.css";
 import "lenis/dist/lenis.css";
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { GeistMono } from "geist/font/mono";
 import { NavbarWrapper } from "./components/navbar-wrapper";
 import { FooterWrapper } from "./components/footer-wrapper";
@@ -10,9 +10,9 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SandpackCSS } from "./blog/[slug]/sandpack";
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const jakarta = localFont({
+  src: "../public/fonts/plus-jakarta-sans-latin.woff2",
+  weight: "400 800",
   variable: "--font-jakarta",
   display: "swap",
 });
