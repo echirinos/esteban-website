@@ -46,3 +46,4 @@ next-env.d.ts
 .gstack/
 
 /output/playwright/
+.env*

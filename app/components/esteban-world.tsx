@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Component,
   Suspense,
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -23,6 +24,11 @@ import {
   ENTRY_DURATION_MS,
   REDUCED_ENTRY_DURATION_MS,
 } from "./goggle-entry";
+import {
+  StudioDeskScene,
+  type DeskHoverInfo,
+  type DeskInteractiveAction,
+} from "./studio-desk-scene";
 
 type ExperiencePhase = "outside" | "transition" | "inside";
 type IconKind =
@@ -38,6 +44,7 @@ type SectionId =
   | "education"
   | "ai-shipping";
 type WorldId =
+  | "miami"
   | "yosemite"
   | "coastal"
   | "alpine"
@@ -101,6 +108,23 @@ const portfolioItems: Array<{
 ];
 
 const worldOptions: WorldOption[] = [
+  {
+    id: "miami",
+    name: "Miami Beach",
+    shortName: "Miami",
+    description: "golden shoreline",
+    image: "/images/world-miami-beach-immersive.jpg",
+    background: "#c9d9e4",
+    fog: "#d8cbb8",
+    ambient: "#fff1d9",
+    sun: "#ffc987",
+    fill: "#79c7d9",
+    accent: "#ffbd6f",
+    desktopPosition: [0.1, 1.24, -8.9],
+    portraitPosition: [3.6, 1.12, -8.9],
+    hazePrimary: "#ffe9c6",
+    hazeSecondary: "#8fd4e6",
+  },
   {
     id: "yosemite",
     name: "El Capitan Valley",
@@ -279,49 +303,118 @@ const worldOptions: WorldOption[] = [
 ];
 
 const featuredWorldIds: WorldId[] = [
+  "miami",
   "yosemite",
-  "biolume",
   "skyreef",
   "orbital",
 ];
+
+const CANVAS_CAMERA = {
+  position: [0, 1.18, 4.18] as [number, number, number],
+  fov: 50,
+  near: 0.1,
+  far: 70,
+};
+
+const CANVAS_GL = {
+  antialias: true,
+  alpha: true,
+  powerPreference: "default" as const,
+};
+
+type HoverListener = (hover: DeskHoverInfo) => void;
+
+function DeskHoverHud({
+  subscribe,
+  visible,
+  sceneFailed,
+}: {
+  subscribe: (listener: HoverListener) => () => void;
+  visible: boolean;
+  sceneFailed: boolean;
+}) {
+  const [hover, setHover] = useState<DeskHoverInfo>(null);
+
+  useEffect(() => subscribe(setHover), [subscribe]);
+
+  if (!visible) return null;
+
+  if (hover) {
+    return (
+      <div className="lens-hover-pill" role="status" aria-live="polite">
+        <strong>{hover.title}</strong>
+        <span>{hover.subtitle}</span>
+      </div>
+    );
+  }
+
+  if (sceneFailed) return null;
+
+  return (
+    <div className="lens-room-hint">
+      Hover or click the monitor, books, pickleball paddle, AI puck, mug, or desk lamp
+    </div>
+  );
+}
 const cinematicEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const transitionDurationMs = ENTRY_DURATION_MS;
 const reducedTransitionDurationMs = REDUCED_ENTRY_DURATION_MS;
 
 const workRows = [
   {
-    title: "Privy · Stripe",
+    title: "Stripe",
+    meta: "Solutions Architect · AI & Enterprise Payments",
+    detail:
+      "Building AI tools and architecture at Stripe to help large enterprises automate complex payment flows at scale, alongside scaling Privy inside Stripe.",
+  },
+  {
+    title: "Privy (Stripe)",
     meta: "Founding Solutions Engineer",
     detail:
-      "Privy's first SE, building the solutions engineering function from the ground up as Privy scales inside Stripe — embedded wallets and crypto infrastructure for teams shipping onchain.",
+      "Privy's first SE, standing up the solutions engineering function from zero as Privy scales inside Stripe — embedded wallets and crypto infrastructure.",
   },
   {
     title: "Coinbase",
-    meta: "Developer platform / AI workflows",
+    meta: "Senior Technical Solutions Engineer · $30M Impact",
     detail:
-      "Owned partner integrations and developer friction across Onramp, wallets, trading, x402, AgentKit, and CDP, then turned repeated questions into demos, docs, tools, and product recommendations.",
+      "Led 30+ strategic partner integrations ($30M revenue impact), built internal AI tools that cut support escalations by 30%, and shipped 58,000+ lines of demos and tooling.",
   },
   {
     title: "TRM Labs",
-    meta: "Regulated API products",
+    meta: "Staff Solutions Architect · Regulated APIs",
     detail:
-      "Ran discovery with financial institutions and public-sector teams where the hard work was translating compliance workflows into clear API rollout paths.",
+      "Delivered 40+ custom API integration solutions and ran 60+ technical discovery sessions with financial institutions and public-sector teams.",
   },
   {
     title: "OpenSea + Polygon Labs",
-    meta: "Developer marketplaces / partner POCs",
+    meta: "DevRel / Product & Solutions Engineering",
     detail:
-      "Lived close to builders: API request triage, PM rotation work, marketplace docs, partner proof-of-concepts, and reference implementations for new onchain use cases.",
+      "Co-led API and SDK strategy during a PM rotation, prioritized 100+ developer requests, and shipped partner proof-of-concepts across web3.",
   },
   {
     title: "Google + Microsoft",
-    meta: "Enterprise cloud / account engineering",
+    meta: "Enterprise Cloud TAM · $217M Portfolio",
     detail:
-      "Built the enterprise foundation: Google Cloud account architecture and migrations, Microsoft Azure and Office account work, and the customer-success muscle behind technical adoption.",
+      "Managed $217M in enterprise cloud revenue at Google Cloud and 40+ enterprise accounts at Microsoft Azure, driving migrations and internal tooling.",
   },
 ];
 
 const projectRows = [
+  {
+    title: "True Rank Pickleball (Acquired by CourtReserve)",
+    detail:
+      "Built from zero and sold to CourtReserve — pickleball rating engine, player rankings, and club operator workflows.",
+  },
+  {
+    title: "CourtYap",
+    detail:
+      "Live local pickleball court status feed (iOS & Android) where players already at the courts post real-time updates.",
+  },
+  {
+    title: "CourtLink",
+    detail:
+      "Cross-platform pickleball player matching platform helping players find games, partners, and open play.",
+  },
   {
     title: "Coinbase Onramp Demo App",
     detail:
@@ -333,24 +426,9 @@ const projectRows = [
       "A preflight tool that makes asset, region, payment, and eligibility issues easier to debug.",
   },
   {
-    title: "x402 / AgentKit / CDP demos",
+    title: "QuikBuild & Klear Sky Roofing",
     detail:
-      "Reference paths for teams trying to understand what new Coinbase developer primitives can actually ship.",
-  },
-  {
-    title: "NFT Deployment Workflow",
-    detail:
-      "A practical reference implementation for minting, deployment, and marketplace-adjacent use cases.",
-  },
-  {
-    title: "True Rank Pickleball",
-    detail:
-      "A founder project turned acquired product, with ranking logic and local-market operations behind it.",
-  },
-  {
-    title: "Roofing ops automation",
-    detail:
-      "Internal software for a real service business, built around estimates, follow-up, and operator speed.",
+      "GTM automation software for construction operators alongside running a licensed Florida roofing company.",
   },
 ];
 
@@ -481,7 +559,7 @@ const proofPointRows = [
 
 const educationRows = [
   {
-    label: "Berkeley Haas",
+    label: "University of California, Berkeley Haas",
     value: "MBA, expected 2028",
     detail:
       "The product and leadership layer: strategy, customer judgment, markets, and go-to-market execution.",
@@ -622,22 +700,26 @@ function CameraRig({
     if (_state.frameloop !== "always") return;
     delta = Math.min(delta, 0.05);
     elapsed.current += delta;
-    const drift = Math.sin(elapsed.current * 0.26) * 0.018;
-    const targetZ = phase === "transition" ? 3.58 : gogglesOn ? 4.03 : 4.18;
+    const drift = Math.sin(elapsed.current * 0.24) * 0.012;
+    const inStudio = phase !== "outside";
+    const targetZ = inStudio ? 3.2 : 4.18;
+    const baseY = inStudio ? 1.06 : 1.18;
+    const lookY = inStudio ? 1.06 : 1.62;
 
+    // Gentle camera translation creates authentic window depth parallax against the distant Miami ocean
     targetPosition.set(
-      pointer.current.x * 0.28,
-      1.18 + pointer.current.y * 0.13 + drift,
+      pointer.current.x * (inStudio ? 0.12 : 0.18),
+      baseY + pointer.current.y * (inStudio ? 0.05 : 0.08) + drift * 0.4,
       targetZ,
     );
     targetLookAt.set(
-      pointer.current.x * 1.15,
-      1.62 + pointer.current.y * 0.48,
-      -8.2,
+      pointer.current.x * (inStudio ? 0.04 : 0.48),
+      lookY + pointer.current.y * (inStudio ? 0.02 : 0.2),
+      -4.8,
     );
 
     // Frame-rate independent smoothing (identical feel at 60Hz and 120Hz).
-    const lambda = 2.8;
+    const lambda = inStudio ? 3.8 : 4.6;
     camera.position.x = THREE.MathUtils.damp(
       camera.position.x,
       targetPosition.x,
@@ -703,7 +785,7 @@ function WorldBackdrop({
   const source = texture.image as HTMLImageElement;
   const aspect = source.width / source.height;
   const height =
-    Math.max(visibleHeight, (visibleHeight * viewport.aspect) / aspect) * 1.16;
+    Math.max(visibleHeight, (visibleHeight * viewport.aspect) / aspect) * 1.24;
 
   useEffect(() => {
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -717,13 +799,46 @@ function WorldBackdrop({
     };
   }, [texture, gl, onReady, world.image]);
 
+  const backdropY = world.id === "miami" ? 1.98 : 1.72;
+
   return (
-    <mesh position={[0, 1.62, -8.9]}>
+    <mesh position={[0, backdropY, -8.9]}>
       <planeGeometry args={[height * aspect, height]} />
       <meshBasicMaterial map={texture} toneMapped={false} fog={false} />
     </mesh>
   );
 }
+
+const BOKEH_VERTEX_SHADER = /* glsl */ `
+  attribute float aPhase;
+  uniform float uTime;
+  varying float vAlpha;
+
+  void main() {
+    vec3 pos = position;
+    pos.y += sin(uTime * 0.45 + aPhase) * 0.14;
+    pos.x += cos(uTime * 0.32 + aPhase * 1.3) * 0.1;
+    vAlpha = 0.45 + 0.55 * sin(uTime * 0.8 + aPhase * 2.1);
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_PointSize = clamp((28.0 / -mvPosition.z), 4.0, 18.0);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const BOKEH_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying float vAlpha;
+
+  void main() {
+    vec2 c = gl_PointCoord - vec2(0.5);
+    float d = length(c);
+    if (d > 0.5) discard;
+    float soft = exp(-d * d * 18.0);
+    gl_FragColor = vec4(uColor, soft * uOpacity * vAlpha);
+  }
+`;
 
 function DepthParticles({
   world,
@@ -733,46 +848,66 @@ function DepthParticles({
   gogglesOn: boolean;
 }) {
   const points = useRef<THREE.Points>(null);
+  const matRef = useRef<THREE.ShaderMaterial>(null);
   const { pointer } = useThree();
   const elapsed = useRef(0);
-  const positions = useMemo(() => {
-    const values: number[] = [];
+  const { positions, phases } = useMemo(() => {
+    const posValues: number[] = [];
+    const phaseValues: number[] = [];
 
-    for (let index = 0; index < 78; index += 1) {
-      const row = index % 13;
-      const column = Math.floor(index / 13);
-      const x = (row - 6) * 0.72 + Math.sin(index * 1.9) * 0.18;
-      const y = 0.22 + column * 0.42 + Math.cos(index * 1.4) * 0.16;
-      const z = -3.6 - (index % 6) * 0.62;
-      values.push(x, y, z);
+    for (let index = 0; index < 44; index += 1) {
+      const row = index % 11;
+      const column = Math.floor(index / 11);
+      const x = (row - 5) * 0.85 + Math.sin(index * 2.1) * 0.28;
+      const y = 0.9 + column * 0.55 + Math.cos(index * 1.7) * 0.22;
+      const z = -2.4 - (index % 5) * 0.85;
+      posValues.push(x, y, z);
+      phaseValues.push(index * 1.37);
     }
 
-    return new Float32Array(values);
+    return {
+      positions: new Float32Array(posValues),
+      phases: new Float32Array(phaseValues),
+    };
   }, []);
+
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uColor: { value: new THREE.Color(world.accent) },
+      uOpacity: { value: gogglesOn ? 0.32 : 0.14 },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  useEffect(() => {
+    const u = matRef.current?.uniforms;
+    if (!u) return;
+    (u.uColor.value as THREE.Color).set(world.accent);
+    u.uOpacity.value = gogglesOn ? 0.3 : 0.12;
+  }, [world.accent, gogglesOn]);
 
   useFrame((_state, delta) => {
     if (_state.frameloop !== "always") return;
     delta = Math.min(delta, 0.05);
     elapsed.current += delta;
+    if (matRef.current) {
+      matRef.current.uniforms.uTime.value = elapsed.current;
+    }
     if (!points.current) return;
-    const targetX = pointer.x * 0.42;
-    const targetY = pointer.y * 0.12 + Math.sin(elapsed.current * 0.24) * 0.025;
+    const targetX = pointer.x * 0.24;
+    const targetY = pointer.y * 0.08 + Math.sin(elapsed.current * 0.22) * 0.02;
     points.current.position.x = THREE.MathUtils.damp(
       points.current.position.x,
       targetX,
-      4,
+      3.5,
       delta,
     );
     points.current.position.y = THREE.MathUtils.damp(
       points.current.position.y,
       targetY,
-      4,
-      delta,
-    );
-    points.current.rotation.z = THREE.MathUtils.damp(
-      points.current.rotation.z,
-      pointer.x * 0.012,
-      4,
+      3.5,
       delta,
     );
   });
@@ -786,31 +921,44 @@ function DepthParticles({
           count={positions.length / 3}
           itemSize={3}
         />
+        <bufferAttribute
+          attach="attributes-aPhase"
+          args={[phases, 1]}
+          count={phases.length}
+          itemSize={1}
+        />
       </bufferGeometry>
-      <pointsMaterial
-        color={world.accent}
+      <shaderMaterial
+        ref={matRef}
+        vertexShader={BOKEH_VERTEX_SHADER}
+        fragmentShader={BOKEH_FRAGMENT_SHADER}
+        uniforms={uniforms}
         transparent
-        opacity={gogglesOn ? 0.34 : 0.14}
-        size={0.035}
-        sizeAttenuation
+        blending={THREE.AdditiveBlending}
         depthWrite={false}
-        depthTest={false}
+        depthTest={true}
       />
     </points>
   );
 }
 
-function WorldScene({
+const WorldScene = memo(function WorldScene({
   gogglesOn,
   phase,
   world,
+  lampOn,
   onReady,
+  onDeskAction,
+  onDeskHover,
   reducedMotion,
 }: {
   gogglesOn: boolean;
   phase: ExperiencePhase;
   world: WorldOption;
+  lampOn: boolean;
   onReady: () => void;
+  onDeskAction: (action: DeskInteractiveAction) => void;
+  onDeskHover: (hover: DeskHoverInfo) => void;
   reducedMotion: boolean;
 }) {
   return (
@@ -821,6 +969,17 @@ function WorldScene({
           <WorldBackdrop key={world.id} world={world} onReady={onReady} />
           <DepthParticles world={world} gogglesOn={gogglesOn} />
         </group>
+        {phase === "inside" ? (
+          <StudioDeskScene
+            worldLabel={world.name}
+            worldAccent={world.accent}
+            worldAmbient={world.ambient}
+            lampOn={lampOn}
+            onAction={onDeskAction}
+            onHoverChange={onDeskHover}
+            reducedMotion={reducedMotion}
+          />
+        ) : null}
         {phase !== "inside" ? (
           <Headset
             phase={phase}
@@ -832,7 +991,7 @@ function WorldScene({
       <EntryBackdrop phase={phase} />
     </>
   );
-}
+});
 
 class SceneBoundary extends Component<
   { children: ReactNode; onError: () => void },
@@ -1585,8 +1744,13 @@ function SectionView({
   );
 }
 
-function EstebanOS() {
-  const [activeSection, setActiveSection] = useState<SectionId | null>(null);
+function EstebanOS({
+  activeSection,
+  onSelectSection,
+}: {
+  activeSection: SectionId | null;
+  onSelectSection: (section: SectionId | null) => void;
+}) {
   const activeItem = portfolioItems.find((item) => item.id === activeSection);
   return (
     <div className="lens-workspace-position">
@@ -1607,7 +1771,7 @@ function EstebanOS() {
         {activeSection ? (
           <SectionView
             activeSection={activeSection}
-            onBack={() => setActiveSection(null)}
+            onBack={() => onSelectSection(null)}
           />
         ) : (
           <div className="lens-desktop">
@@ -1616,7 +1780,7 @@ function EstebanOS() {
               {portfolioItems.map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => setActiveSection(item.id)}
+                  onClick={() => onSelectSection(item.id)}
                   className="lens-file"
                 >
                   <FinderIcon kind={item.kind} />
@@ -1640,7 +1804,7 @@ function AmbientHud() {
 
 export function EstebanWorld() {
   const [phase, setPhase] = useState<ExperiencePhase>("outside");
-  const [selectedWorldId, setSelectedWorldId] = useState<WorldId>("yosemite");
+  const [selectedWorldId, setSelectedWorldId] = useState<WorldId>("miami");
   const [worldWashActive, setWorldWashActive] = useState(false);
   const [worldPickerOpen, setWorldPickerOpen] = useState(false);
   const [canvasDpr, setCanvasDpr] = useState(1.35);
@@ -1650,6 +1814,20 @@ export function EstebanWorld() {
   const [paused, setPaused] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const [deskVisible, setDeskVisible] = useState(false);
+  const [activeDeskSection, setActiveDeskSection] = useState<SectionId | null>(
+    null,
+  );
+  const [lampOn, setLampOn] = useState(true);
+  const hoverListenersRef = useRef(new Set<HoverListener>());
+  const subscribeDeskHover = useCallback((listener: HoverListener) => {
+    hoverListenersRef.current.add(listener);
+    return () => {
+      hoverListenersRef.current.delete(listener);
+    };
+  }, []);
+  const emitDeskHover = useCallback((hover: DeskHoverInfo) => {
+    hoverListenersRef.current.forEach((listener) => listener(hover));
+  }, []);
   const openDeskButton = useRef<HTMLButtonElement>(null);
   const enterButtonRegion = useRef<HTMLElement>(null);
   const previousPhase = useRef<ExperiencePhase>("outside");
@@ -1659,6 +1837,29 @@ export function EstebanWorld() {
     setSceneFailed(true);
     setSceneReady(false);
   }, []);
+  const handleDeskAction = useCallback((action: DeskInteractiveAction) => {
+    if (action.type === "toggle-lamp") {
+      setLampOn((on) => !on);
+      return;
+    }
+    setActiveDeskSection(action.section);
+    setDeskVisible(true);
+  }, []);
+  const canvasDprRange = useMemo<[number, number]>(
+    () => [1, canvasDpr],
+    [canvasDpr],
+  );
+  const canvasStyle = useMemo(
+    () => ({
+      opacity: sceneReady ? 1 : 0,
+      transition: "opacity .6s ease",
+    }),
+    [sceneReady],
+  );
+  const handleCanvasCreated = useCallback(
+    ({ camera }: { camera: THREE.Camera }) => camera.lookAt(0, 1.62, -8.2),
+    [],
+  );
   const worldWashTimeout = useRef<number | null>(null);
   const worldSelectTimeout = useRef<number | null>(null);
 
@@ -1717,7 +1918,7 @@ export function EstebanWorld() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("esteban-world");
+      const saved = window.localStorage.getItem("esteban-world-v2");
       const world = worldOptions.find((item) => item.id === saved);
       if (world) setSelectedWorldId(world.id);
     } catch {
@@ -1777,7 +1978,7 @@ export function EstebanWorld() {
       setSceneReady(false);
       setSelectedWorldId(worldId);
       try {
-        window.localStorage.setItem("esteban-world", worldId);
+        window.localStorage.setItem("esteban-world-v2", worldId);
       } catch {
         /* In-session selection still works. */
       }
@@ -1817,20 +2018,12 @@ export function EstebanWorld() {
           <SceneBoundary onError={handleSceneError}>
             <Canvas
               className="h-full w-full"
-              style={{
-                opacity: sceneReady ? 1 : 0,
-                transition: "opacity .6s ease",
-              }}
-              dpr={[1, canvasDpr]}
+              style={canvasStyle}
+              dpr={canvasDprRange}
               frameloop={motionEnabled ? "always" : "demand"}
-              camera={{
-                position: [0, 1.18, 4.18],
-                fov: 50,
-                near: 0.1,
-                far: 70,
-              }}
-              gl={{ antialias: true, alpha: true, powerPreference: "default" }}
-              onCreated={({ camera }) => camera.lookAt(0, 1.62, -8.2)}
+              camera={CANVAS_CAMERA}
+              gl={CANVAS_GL}
+              onCreated={handleCanvasCreated}
               fallback={<span>Scenic image mode</span>}
             >
               <SceneLifecycle onError={handleSceneError} />
@@ -1838,7 +2031,10 @@ export function EstebanWorld() {
                 gogglesOn={gogglesOn}
                 phase={phase}
                 world={selectedWorld}
+                lampOn={lampOn}
                 onReady={handleSceneReady}
+                onDeskAction={handleDeskAction}
+                onDeskHover={emitDeskHover}
                 reducedMotion={!!reduceMotion}
               />
             </Canvas>
@@ -1889,9 +2085,18 @@ export function EstebanWorld() {
 
       <AnimatePresence>
         {phase === "inside" && deskVisible ? (
-          <EstebanOS key="esteban-os" />
+          <EstebanOS
+            key="esteban-os"
+            activeSection={activeDeskSection}
+            onSelectSection={setActiveDeskSection}
+          />
         ) : null}
       </AnimatePresence>
+      <DeskHoverHud
+        subscribe={subscribeDeskHover}
+        visible={phase === "inside" && !deskVisible}
+        sceneFailed={sceneFailed}
+      />
       <ModernSiteLink phase={phase} />
       {phase === "inside" ? (
         <div className="lens-tools">
@@ -1899,7 +2104,12 @@ export function EstebanWorld() {
             type="button"
             ref={openDeskButton}
             aria-expanded={deskVisible}
-            onClick={() => setDeskVisible((visible) => !visible)}
+            onClick={() => {
+              setDeskVisible((visible) => {
+                if (!visible) setActiveDeskSection(null);
+                return !visible;
+              });
+            }}
           >
             {deskVisible ? "Enjoy the view" : "Open my desk"}
           </button>

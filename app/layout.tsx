@@ -1,8 +1,7 @@
 import "./global.css";
 import "lenis/dist/lenis.css";
 import type { Metadata } from "next";
-import localFont from "next/font/local";
-import { GeistSans } from "geist/font/sans";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
 import { NavbarWrapper } from "./components/navbar-wrapper";
 import { FooterWrapper } from "./components/footer-wrapper";
@@ -11,10 +10,10 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SandpackCSS } from "./blog/[slug]/sandpack";
 
-const displayFont = localFont({
-  src: "../public/fonts/kaisei-tokumin-bold.ttf",
-  variable: "--font-display",
-  weight: "700",
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -26,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | Esteban Chirinos",
   },
   description:
-    "Founding Solutions Engineer at Privy (a Stripe company), previously Coinbase — focused on AI-ready demos, developer experience, API architecture, product feedback loops, customer deployments, and platform adoption.",
+    "Solutions Architect at Stripe (building AI tools and enterprise payment automation) and Founding Solutions Engineer at Privy. Previously Coinbase, TRM Labs, OpenSea, Google, and Microsoft. Built True Rank (sold to CourtReserve), CourtYap, and CourtLink.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "64x64" },
@@ -84,8 +83,7 @@ export default function RootLayout({
       data-theme="light"
       suppressHydrationWarning
       className={cx(
-        GeistSans.variable,
-        displayFont.variable,
+        jakarta.variable,
         GeistMono.variable,
       )}
     >

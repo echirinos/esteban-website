@@ -9,9 +9,22 @@ export type EducationCredential = {
   emphasis: string;
 };
 
+export type BookStyle = {
+  spineBg: string;
+  spineBorder: string;
+  foilColor: string;
+  textColor: string;
+  height: number;
+  width: number;
+  yearTag: string;
+  chapterTitle: string;
+};
+
 export type WorkExperience = {
   name: string;
   logo: string;
+  secondaryLogo?: string;
+  secondaryName?: string;
   /* Display monogram instead of the logo image when the only available
      asset is a wide wordmark that turns illegible in a square box. */
   monogram?: string;
@@ -22,6 +35,12 @@ export type WorkExperience = {
   tags: string[];
   impact: string[];
   featured?: boolean;
+  book?: BookStyle;
+};
+
+export type BeliefEntry = {
+  title: string;
+  points: string[];
 };
 
 export type ProjectEntry = {
@@ -59,7 +78,7 @@ export const roleFit = [
 
 export const educationCredentials: EducationCredential[] = [
   {
-    school: "Berkeley Haas",
+    school: "University of California, Berkeley Haas",
     credential: "MBA, expected 2028",
     emphasis: "Product strategy, leadership, and go-to-market judgment.",
   },
@@ -80,18 +99,56 @@ export const certificationHighlights = [
 
 export const workExperiences: WorkExperience[] = [
   {
+    name: "Stripe",
+    logo: "/images/stripe.svg",
+    role: "Solutions Architect",
+    period: "2026 - Present",
+    url: "https://stripe.com/",
+    summary:
+      "Building AI tools and payment architecture at Stripe to help large enterprises automate complex payment flows, alongside scaling Privy's embedded wallet infrastructure inside Stripe.",
+    tags: ["AI tools", "Enterprise payments", "Solutions architecture"],
+    impact: [
+      "Build AI tools and architecture that help large enterprises automate payments and complex financial workflows at scale.",
+      "Bridge enterprise engineering teams, product, and applied AI systems across Stripe and Privy.",
+    ],
+    featured: true,
+    book: {
+      spineBg: "#5148e5",
+      spineBorder: "#7a73ff",
+      foilColor: "#c8c4ff",
+      textColor: "#ffffff",
+      height: 236,
+      width: 62,
+      yearTag: "2026–",
+      chapterTitle: "Stripe",
+    },
+  },
+  {
     name: "Privy",
     logo: "/images/privy.png",
+    secondaryLogo: "/images/stripe.svg",
+    secondaryName: "Stripe",
     role: "Founding Solutions Engineer",
     period: "July 2026 - Present",
     url: "https://www.privy.io/",
     summary:
       "Privy's first Solutions Engineer, building the solutions engineering function from the ground up as Privy scales inside Stripe — helping teams integrate embedded wallets and crypto infrastructure.",
-    tags: ["Solutions engineering", "Embedded wallets", "Stripe"],
+    tags: ["Solutions engineering", "Embedded wallets", "Acquired by Stripe"],
     impact: [
       "First SE hire — standing up the solutions engineering function from zero as Privy scales inside Stripe.",
+      "Helping developer and enterprise teams ship embedded wallets, authentication, and stablecoin infrastructure into production.",
     ],
     featured: true,
+    book: {
+      spineBg: "#181822",
+      spineBorder: "#3a3a4f",
+      foilColor: "#c9c6ff",
+      textColor: "#f7f6ff",
+      height: 222,
+      width: 56,
+      yearTag: "2026–",
+      chapterTitle: "Privy",
+    },
   },
   {
     name: "Coinbase",
@@ -104,12 +161,22 @@ export const workExperiences: WorkExperience[] = [
     tags: ["Developer platform", "AI workflows", "Partner integrations"],
     impact: [
       "Led 30+ strategic partner integrations across Onramp, Embedded Wallets, and Advanced Trade, supporting $30M in revenue impact.",
-      "Built AI-enabled workflows across Salesforce, Slack, developer docs, and support operations, helping reduce escalations by 30%.",
+      "Built internal AI workflows across Salesforce, Slack, developer docs, and support operations, cutting support escalations by 30%.",
       "Developed production-grade demos, reference implementations, and integration tooling across Onramp, x402, Embedded Wallets, AgentKit, and CDP Wallets, totaling 58,000+ lines of code.",
       "Delivered 100+ developer documentation updates across API tutorials, SDK migrations, onboarding guides, and sample apps.",
       "Translated 100+ weekly developer insights into product recommendations, including Apple Pay checkout optimization that reduced Onramp checkout time by 35%.",
     ],
     featured: true,
+    book: {
+      spineBg: "#0d47c4",
+      spineBorder: "#326ae6",
+      foilColor: "#b8d0ff",
+      textColor: "#ffffff",
+      height: 228,
+      width: 66,
+      yearTag: "2024–26",
+      chapterTitle: "Coinbase",
+    },
   },
   {
     name: "TRM Labs",
@@ -126,6 +193,16 @@ export const workExperiences: WorkExperience[] = [
       "Built 10+ dashboard tools and converted field learnings into clearer reference patterns, improving client feedback by 35%.",
     ],
     featured: true,
+    book: {
+      spineBg: "#253140",
+      spineBorder: "#455870",
+      foilColor: "#c5d1e0",
+      textColor: "#f3f6fa",
+      height: 210,
+      width: 54,
+      yearTag: "2023–24",
+      chapterTitle: "TRM Labs",
+    },
   },
   {
     name: "Polygon Labs",
@@ -142,6 +219,16 @@ export const workExperiences: WorkExperience[] = [
       "Developed and showcased proof-of-concept integrations, increasing adoption by 20% and engagement by 35%.",
     ],
     featured: true,
+    book: {
+      spineBg: "#512da8",
+      spineBorder: "#744fd1",
+      foilColor: "#dac7ff",
+      textColor: "#faf7ff",
+      height: 198,
+      width: 52,
+      yearTag: "2022–23",
+      chapterTitle: "Polygon",
+    },
   },
   {
     name: "OpenSea",
@@ -158,6 +245,16 @@ export const workExperiences: WorkExperience[] = [
       "Improved support operations across 400 weekly cases through API key distribution and support automation systems.",
     ],
     featured: true,
+    book: {
+      spineBg: "#1563a8",
+      spineBorder: "#3b84c6",
+      foilColor: "#bce0ff",
+      textColor: "#f5fbff",
+      height: 192,
+      width: 52,
+      yearTag: "2022",
+      chapterTitle: "OpenSea",
+    },
   },
   {
     name: "Google",
@@ -172,6 +269,16 @@ export const workExperiences: WorkExperience[] = [
       "Managed $217M in enterprise revenue while coaching customers to architect and deploy critical cloud solutions.",
       "Led an AWS-to-GCP BigQuery and Dataproc migration that contributed $300K+ in revenue growth and 10%+ monthly GCP spend expansion.",
     ],
+    book: {
+      spineBg: "#f2ece1",
+      spineBorder: "#d5cbb8",
+      foilColor: "#4285f4",
+      textColor: "#231c33",
+      height: 214,
+      width: 56,
+      yearTag: "2020–22",
+      chapterTitle: "Google",
+    },
   },
   {
     name: "Microsoft",
@@ -186,6 +293,16 @@ export const workExperiences: WorkExperience[] = [
       "Managed 40+ enterprise accounts, contributing to 50% annual Azure and Office revenue growth.",
       "Led Modern Workplace internal tooling and training for 40+ account managers and helped improve customer uptime by 30%.",
     ],
+    book: {
+      spineBg: "#223b33",
+      spineBorder: "#3b5c51",
+      foilColor: "#a8d8c6",
+      textColor: "#f2faf6",
+      height: 204,
+      width: 54,
+      yearTag: "2019–20",
+      chapterTitle: "Microsoft",
+    },
   },
   {
     name: "JPMorgan Chase",
@@ -199,6 +316,45 @@ export const workExperiences: WorkExperience[] = [
     tags: ["React", "Spring Boot", "PostgreSQL"],
     impact: [
       "Built a deal-tracking app with React, Spring Boot, and PostgreSQL.",
+    ],
+    book: {
+      spineBg: "#573228",
+      spineBorder: "#7a4c3e",
+      foilColor: "#e6c69c",
+      textColor: "#fcf6ee",
+      height: 186,
+      width: 50,
+      yearTag: "2019",
+      chapterTitle: "JPMorgan",
+    },
+  },
+];
+
+export const personalBeliefs: BeliefEntry[] = [
+  {
+    title: "Show, don’t slide-deck.",
+    points: [
+      "A working demo in a customer’s hands beats ten architecture diagrams.",
+      "The fastest way to learn where a developer platform breaks is to build with it yourself.",
+    ],
+  },
+  {
+    title: "Stay close to the customer.",
+    points: [
+      "The best product roadmaps come from watching real developers hit real friction.",
+      "Turning field pain into crisp product feedback is one of the highest-leverage loops in tech.",
+    ],
+  },
+  {
+    title: "Make complex tech feel obvious.",
+    points: [
+      "Whether it’s cloud infrastructure, embedded wallets, or applied AI, the job is the same: strip away the jargon and make it usable.",
+    ],
+  },
+  {
+    title: "Tools change. Ownership compounds.",
+    points: [
+      "Frameworks turn over every couple of years; curiosity, speed, and caring about the person on the other side of the screen never go out of style.",
     ],
   },
 ];
@@ -257,10 +413,30 @@ export const projectEntries: ProjectEntry[] = [
     name: "True Rank Pickleball",
     image: "/images/TrueRankLogo.png",
     description:
-      "A rating product built from zero to acquisition, including ranking logic and operator workflows.",
+      "Built from zero and sold to CourtReserve — a pickleball rating product covering ranking logic, player ratings, and club operator workflows.",
     href: "https://www.truerankpickleball.com/",
-    tags: ["Acquired", "Consumer product", "Founder project"],
-    category: "Founder product",
+    tags: ["Acquired by CourtReserve", "Pickleball", "Founder project"],
+    category: "Pickleball",
+    highlighted: true,
+  },
+  {
+    name: "CourtYap",
+    image: null,
+    description:
+      "Live local pickleball court status feed (iOS & Android) where players already at the courts post real-time updates so others nearby know if it's worth driving over.",
+    href: "https://courtyap.com/",
+    tags: ["iOS & Android", "Live court feed", "Pickleball"],
+    category: "Pickleball",
+    highlighted: true,
+  },
+  {
+    name: "CourtLink",
+    image: null,
+    description:
+      "Cross-platform pickleball player matching platform built to help players find compatible games, partners, and open play.",
+    href: "https://courtlink.fun/",
+    tags: ["Player matching", "Mobile & Web", "Pickleball"],
+    category: "Pickleball",
     highlighted: true,
   },
   {

@@ -56,9 +56,10 @@ function hasTextSignal(text: string, signal: string) {
 }
 
 const estebanContext = [
-  "Identity: Esteban Chirinos.",
-  "Current role: Founding Solutions Engineer at Privy (acquired by Stripe), July 2026 to present — Privy's first SE, building the solutions engineering function from the ground up as Privy scales inside Stripe.",
+  "Identity: Esteban Chirinos, based in Miami, FL.",
+  "Current role: Solutions Architect at Stripe (building AI tools and architecture to help large enterprises automate payments) and Founding Solutions Engineer at Privy (acquired by Stripe, standing up the solutions engineering function from zero).",
   "Previous role: Senior Technical Solutions Engineer at Coinbase Developer Platform, April 2024 to June 2026.",
+  "Pickleball founder track record: Built True Rank Pickleball from zero and sold it to CourtReserve; also built CourtYap (live local court status feed) and CourtLink (pickleball player matching platform).",
   `Role fit: ${roleFit.join(", ")}.`,
   `Portfolio metrics: ${portfolioMetrics.map((metric) => `${metric.value} ${metric.label}`).join("; ")}.`,
   `Strength areas: ${strengthAreas.join(", ")}.`,
@@ -75,7 +76,7 @@ const estebanContext = [
   ...projectEntries.map(
     (project) =>
       `- ${project.name}: ${project.description} Category: ${project.category}. Tags: ${project.tags.join(", ")}.${project.href ? ` URL: ${project.href}.` : ""}`
-  ).slice(0, 7),
+  ).slice(0, 10),
 ].join("\n");
 
 const sourceMap = [
@@ -221,6 +222,11 @@ function guardQuestion(question: string) {
     "skills",
     "privy",
     "stripe",
+    "pickleball",
+    "true rank",
+    "courtreserve",
+    "courtyap",
+    "courtlink",
     "coinbase",
     "trm",
     "polygon",
@@ -295,7 +301,11 @@ function localAnswer(question: string) {
   const normalized = question.toLowerCase();
 
   if (normalized.includes("privy") || normalized.includes("stripe")) {
-    return "Esteban is the Founding Solutions Engineer at Privy, which was acquired by Stripe. He joined in July 2026 as Privy's first SE and is building the solutions engineering function from the ground up as Privy scales inside Stripe, helping teams integrate embedded wallets and crypto infrastructure.";
+    return "Esteban is a Solutions Architect at Stripe, where he builds AI tools and architecture to help large enterprises automate payments, and Founding Solutions Engineer at Privy (acquired by Stripe), where he joined as Privy's first SE to stand up the solutions engineering function as Privy scales inside Stripe.";
+  }
+
+  if (normalized.includes("pickleball") || normalized.includes("true rank") || normalized.includes("courtreserve") || normalized.includes("courtyap") || normalized.includes("courtlink")) {
+    return "Esteban built True Rank Pickleball from zero and sold it to CourtReserve. He has also built CourtYap (a live local pickleball court feed on iOS and Android) and CourtLink (a cross-platform pickleball player matching platform), and has run the South Florida Pickleball Community League.";
   }
 
   if (normalized.includes("coinbase") || normalized.includes("onramp")) {
@@ -315,14 +325,14 @@ function localAnswer(question: string) {
   }
 
   if (normalized.includes("education") || normalized.includes("mba") || normalized.includes("haas")) {
-    return "Education: Berkeley Haas MBA expected 2028 and B.S. Computer Science from Florida International University in 2019. Certifications include GCP Professional Cloud Architect, AWS Solutions Architect, Azure Fundamentals, Hack Reactor Software Engineering Certificate, and Certified Roofing Contractor.";
+    return "Education: University of California, Berkeley Haas MBA expected 2028 and B.S. Computer Science from Florida International University in 2019. Certifications include GCP Professional Cloud Architect, AWS Solutions Architect, Azure Fundamentals, Hack Reactor Software Engineering Certificate, and Certified Roofing Contractor.";
   }
 
   if (normalized.includes("project") || normalized.includes("demo") || normalized.includes("built")) {
-    return "Representative builds include the Coinbase Onramp Demo App with 2,000+ monthly users, Onramp Asset Checker, x402 / AgentKit / CDP reference demos, NFT deployment workflows, True Rank Pickleball, and operator automations for roofing and construction businesses.";
+    return "Representative builds include True Rank Pickleball (sold to CourtReserve), CourtYap, CourtLink, the Coinbase Onramp Demo App (2,000+ monthly users), Onramp Asset Checker, x402 / AgentKit / CDP reference demos, NFT deployment workflows, and operator automations for roofing and construction businesses.";
   }
 
-  return "Esteban is strongest at the intersection of applied AI, developer experience, technical product, demo engineering, partner solutions, and customer-facing platform work. The quick proof: Founding Solutions Engineer at Privy (a Stripe company), previously Senior Technical Solutions Engineer at Coinbase with $30M revenue impact supported, 30+ strategic partner integrations, 100+ developer insights translated, and experience across Privy, Coinbase, TRM Labs, Polygon Labs, OpenSea, Google, Microsoft, and JPMorgan Chase.";
+  return "Esteban is a Solutions Architect at Stripe (building AI tools and enterprise payment automation architecture) and Founding Solutions Engineer at Privy (acquired by Stripe). Previously Senior Technical Solutions Engineer at Coinbase ($30M revenue impact supported, 30+ partner integrations, internal AI tools that cut support escalations by 30%). He also built True Rank Pickleball and sold it to CourtReserve, plus shipped CourtYap and CourtLink, with earlier experience at TRM Labs, Polygon Labs, OpenSea, Google, Microsoft, and JPMorgan Chase.";
 }
 
 function localFallbackResponse(question: string) {

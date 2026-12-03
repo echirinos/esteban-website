@@ -6,17 +6,21 @@ test("homepage is the canonical production portfolio", async ({ page }) => {
   await expect(page).toHaveTitle(/Esteban Chirinos/);
   await expect(
     page.getByRole("heading", {
-      name: "Good software. Real people. A little curiosity.",
+      name: /I build AI tools at Stripe and ship software in pickleball\./i,
       level: 1,
     }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "View proof" })).toHaveAttribute(
+  await expect(page.locator('a[href="/ai-lab"]').first()).toHaveAttribute(
     "href",
-    "/work",
+    "/ai-lab",
   );
   await expect(page.locator('a[href="/goggles"]').first()).toHaveAttribute(
     "href",
     "/goggles",
+  );
+  await expect(page.locator('a[href="/work"]').first()).toHaveAttribute(
+    "href",
+    "/work",
   );
 });
 
@@ -134,7 +138,7 @@ test("mobile menu opens, reports state, and closes on Escape", async ({
 }) => {
   test.skip(!isMobile, "hamburger menu only exists below md");
 
-  await page.goto("/");
+  await page.goto("/work");
 
   const trigger = page.getByRole("button", { name: "Open navigation" });
 
@@ -156,16 +160,16 @@ test.describe("draft reveals without JavaScript", () => {
 
     await expect(
       page.getByRole("heading", {
-        name: "Good company. Interesting problems.",
+        name: "Where I’ve worked",
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Less slide deck. More shipped product.",
+        name: "Built in pickleball",
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Make it useful. Make it human." }),
+      page.getByRole("heading", { name: "Developer tools & businesses" }),
     ).toBeVisible();
   });
 });
@@ -309,15 +313,16 @@ test("headset entry can be skipped and replayed without opening the desk", async
     { timeout: 10_000 },
   );
   await expect(
-    page.getByRole("heading", { name: "El Capitan Valley" }),
+    page.getByRole("heading", { name: "Miami Beach" }),
   ).toBeVisible();
 });
 
-test("the homepage lists every company with its logo and role", async ({
+test("the homepage bookshelf shows every company logo including Stripe and opens chapters", async ({
   page,
 }) => {
   await page.goto("/");
   const companies = [
+    "Stripe",
     "Privy",
     "Coinbase",
     "TRM Labs",
@@ -327,16 +332,41 @@ test("the homepage lists every company with its logo and role", async ({
     "Microsoft",
     "JPMorgan Chase",
   ];
-  await expect(page.locator(".career-row")).toHaveCount(companies.length);
+
+  await expect(page.locator(".shelf-book")).toHaveCount(companies.length);
+
   for (const company of companies) {
-    const row = page.locator(".career-row").filter({
-      has: page.getByRole("heading", { name: company, exact: true }),
-    });
     await expect(
-      row.getByRole("img", { name: `${company} logo` }),
+      page
+        .locator(".shelf-row")
+        .getByRole("img", { name: `${company} logo` })
+        .first(),
     ).toBeVisible();
-    await expect(row.locator(".career-role p")).not.toBeEmpty();
-    await expect(row.locator(".career-impact")).not.toBeEmpty();
-    await expect(row.locator(".career-date")).not.toBeEmpty();
   }
+
+  // Stripe leads as Volume 01 in the open spread
+  await expect(
+    page.locator("#book-spread-panel").getByRole("heading", {
+      name: "Stripe",
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  // Pulling Coinbase off the shelf updates the spread
+  await page.locator(".shelf-book").nth(2).click();
+  await expect(
+    page.locator("#book-spread-panel").getByRole("heading", {
+      name: "Coinbase",
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  // Pickleball founder story & exits are highlighted
+  await expect(page.getByText(/CourtReserve/i).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /CourtYap/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /CourtLink/i }).first()).toBeVisible();
+
+  // Switching to plain list renders all 9 companies linearly
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await expect(page.locator(".plain-career-item")).toHaveCount(companies.length);
 });

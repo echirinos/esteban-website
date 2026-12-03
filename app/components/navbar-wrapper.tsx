@@ -5,6 +5,7 @@ import { Navbar } from "./nav";
 
 export function NavbarWrapper() {
   const pathname = usePathname();
-  if (pathname === "/goggles") return null;
+  const normalized = pathname?.replace(/\/$/, "") ?? "";
+  if (normalized === "" || normalized === "/goggles") return null;
   return <Navbar />;
 }

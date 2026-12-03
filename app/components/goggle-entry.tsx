@@ -12,8 +12,8 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 export type EntryPhase = "outside" | "transition" | "inside";
-export const ENTRY_DURATION_MS = 3800;
-export const REDUCED_ENTRY_DURATION_MS = 250;
+export const ENTRY_DURATION_MS = 3400;
+export const REDUCED_ENTRY_DURATION_MS = 220;
 
 const smooth = (start: number, end: number, value: number) =>
   THREE.MathUtils.smoothstep(value, start, end);
@@ -50,10 +50,10 @@ export function Headset({
         ? (performance.now() - phaseStarted.current) / 1000
         : elapsed.current;
     const fitting = phase === "transition";
-    const lift = fitting && !reducedMotion ? smooth(0, 1.25, t) : 0;
-    const approach = fitting && !reducedMotion ? smooth(0.35, 1.65, t) : 0;
+    const lift = fitting && !reducedMotion ? smooth(0, 0.65, t) : 0;
+    const approach = fitting && !reducedMotion ? smooth(0.18, 0.95, t) : 0;
     rig.current.visible =
-      phase !== "inside" && (!fitting || (!reducedMotion && t < 1.8));
+      phase !== "inside" && (!fitting || (!reducedMotion && t < 1.05));
     // Camera-local coordinates keep the headset centered on phones and wide screens.
     position.current.set(
       0,
@@ -207,58 +207,49 @@ export function VisorTransition({
     <div className="visor-transition" data-testid="visor-transition">
       {!reducedMotion ? (
         <>
+          {/* Pure GPU-composited optical iris & luminance veil — zero CSS layout thrashing */}
           <motion.div
             className="visor-blackout"
             aria-hidden="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0, 1, 1, 0, 0] }}
+            initial={{ opacity: 0, scale: 1.08 }}
+            animate={{
+              opacity: [0, 0, 0.98, 0.96, 0],
+              scale: [1.08, 1.04, 1.0, 1.03, 1.18],
+            }}
             transition={{
-              duration: 3.8,
-              times: [0, 0.23, 0.39, 0.54, 0.57, 1],
-              ease: "easeInOut",
+              duration: 3.4,
+              times: [0, 0.24, 0.42, 0.66, 1],
+              ease: [0.22, 1, 0.36, 1],
             }}
           />
           <motion.div
-            className="visor-opening"
+            className="visor-iris-ring"
             aria-hidden="true"
-            initial={{
-              opacity: 0,
-              top: "50%",
-              bottom: "50%",
-              left: "48%",
-              right: "48%",
-              borderRadius: 80,
-            }}
+            initial={{ opacity: 0, scale: 0.72 }}
             animate={{
-              opacity: 1,
-              top: ["50%", "25%", "0%"],
-              bottom: ["50%", "24%", "0%"],
-              left: ["48%", "12%", "0%"],
-              right: ["48%", "12%", "0%"],
-              borderRadius: [80, 80, 0],
+              opacity: [0, 0.85, 0.45, 0],
+              scale: [0.72, 1.0, 1.38, 1.9],
             }}
             transition={{
-              delay: 2.05,
-              duration: 1.65,
-              times: [0, 0.5, 1],
-              ease: [0.22, 1, 0.36, 1],
-              opacity: { delay: 2.05, duration: 0 },
+              delay: 0.95,
+              duration: 2.1,
+              times: [0, 0.28, 0.68, 1],
+              ease: [0.16, 1, 0.3, 1],
             }}
           />
           <motion.div
             className="visor-calibration"
             aria-hidden="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 1, 1, 0] }}
+            initial={{ opacity: 0, scale: 0.96, y: 6 }}
+            animate={{ opacity: [0, 1, 1, 0], scale: [0.96, 1, 1.02, 1.05], y: 0 }}
             transition={{
-              delay: 1.45,
-              duration: 1.5,
-              times: [0, 0.2, 0.65, 1],
+              delay: 1.05,
+              duration: 1.45,
+              times: [0, 0.24, 0.72, 1],
+              ease: [0.22, 1, 0.36, 1],
             }}
           >
-            <span />
-            <span />
-            <p>Opening {worldName}</p>
+            <p>Entering {worldName}</p>
           </motion.div>
         </>
       ) : null}
@@ -286,10 +277,10 @@ export function WorldArrival({
       animate={{ opacity: reducedMotion ? [1, 1, 0] : [0, 1, 1, 0], y: 0 }}
       transition={{
         opacity: {
-          duration: 6,
-          times: reducedMotion ? [0, 0.9, 1] : [0, 0.16, 0.85, 1],
+          duration: 2.8,
+          times: reducedMotion ? [0, 0.85, 1] : [0, 0.2, 0.72, 1],
         },
-        y: { duration: 1.1 },
+        y: { duration: 0.7 },
       }}
     >
       <p>You’re here.</p>
@@ -310,7 +301,7 @@ export function EntryBackdrop({ phase }: { phase: EntryPhase }) {
 
     panel.current.visible =
       phase === "outside" ||
-      (phase === "transition" && performance.now() - time.current < 1500);
+      (phase === "transition" && performance.now() - time.current < 1200);
     panel.current.position.copy(state.camera.position);
     panel.current.quaternion.copy(state.camera.quaternion);
     panel.current.translateZ(-6);

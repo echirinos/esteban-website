@@ -28,7 +28,7 @@ const snapshot = [
   "Developer Relations and Product experience at OpenSea",
   "Partner product and solutions experience at Polygon Labs",
   "Enterprise cloud and account experience at Google and Microsoft",
-  "Berkeley Haas MBA and FIU Computer Science undergrad",
+  "University of California, Berkeley Haas MBA and FIU Computer Science undergrad",
   "Founder and operator of software, automation, and local-business systems",
 ];
 

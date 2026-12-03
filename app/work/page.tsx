@@ -50,26 +50,42 @@ export default function WorkPage() {
           {featuredWork.map((company) => (
             <SurfaceCard key={company.name}>
               <div className="flex items-start gap-4">
-                <div className="grid h-16 w-16 shrink-0 place-items-center rounded-[2px] border p-3 hairline bg-white">
-                  {company.monogram ? (
-                    <span
-                      aria-hidden="true"
-                      className="font-display text-xl font-bold uppercase leading-none text-[#131c3b]"
-                    >
-                      {company.monogram}
-                    </span>
-                  ) : (
-                    <Image
-                      alt={`${company.name} logo`}
-                      src={company.logo}
-                      width={72}
-                      height={72}
-                      className="max-h-11 w-auto object-contain"
-                    />
-                  )}
+                <div className="flex shrink-0 items-center gap-2">
+                  <div className="grid h-16 w-16 shrink-0 place-items-center rounded-[2px] border p-3 hairline bg-white">
+                    {company.monogram ? (
+                      <span
+                        aria-hidden="true"
+                        className="font-display text-xl font-bold uppercase leading-none text-[#131c3b]"
+                      >
+                        {company.monogram}
+                      </span>
+                    ) : (
+                      <Image
+                        alt={`${company.name} logo`}
+                        src={company.logo}
+                        width={72}
+                        height={72}
+                        className="max-h-11 w-auto object-contain"
+                      />
+                    )}
+                  </div>
+                  {company.secondaryLogo ? (
+                    <div className="grid h-16 w-16 shrink-0 place-items-center rounded-[2px] border p-3 hairline bg-white">
+                      <Image
+                        alt={`${company.secondaryName ?? "Stripe"} logo`}
+                        src={company.secondaryLogo}
+                        width={72}
+                        height={72}
+                        className="max-h-11 w-auto object-contain"
+                      />
+                    </div>
+                  ) : null}
                 </div>
                 <div>
-                  <h2 className="font-display text-3xl font-semibold uppercase leading-none tracking-[0.02em]">{company.name}</h2>
+                  <h2 className="font-display text-3xl font-semibold uppercase leading-none tracking-[0.02em]">
+                    {company.name}
+                    {company.secondaryName ? ` · ${company.secondaryName}` : ""}
+                  </h2>
                   <p className="mt-1 text-sm text-base-content/65">
                     {company.role} • {company.period}
                   </p>
